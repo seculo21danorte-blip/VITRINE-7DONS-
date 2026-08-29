@@ -1,0 +1,1815 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>7D♣N$ | VITRINE OFICIAL</title>
+
+<script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
+
+<style>
+:root {
+--gold: #D4AF37;
+--wine: #6B0F1A;
+--wine-dark: #3D0007;
+--theme-border: #D4AF37;
+--theme-glow: rgba(212, 175, 55, 0.4);
+--bg-custom: #0b0204;
+--text-custom: #f5f5f5;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Arial', sans-serif; -webkit-tap-highlight-color: transparent; color: var(--text-custom); }
+
+#splashScreen {
+position: fixed;
+top: 0; left: 0;
+width: 100vw; height: 100vh;
+background: #ffffff;
+z-index: 99999;
+display: flex;
+align-items: center;
+justify-content: center;
+transition: opacity 0.8s ease, visibility 0.8s ease;
+}
+
+#splashScreen.hide {
+opacity: 0;
+visibility: hidden;
+pointer-events: none;
+}
+
+.splash-logo-box {
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+text-align: center;
+background: transparent;
+filter: drop-shadow(0 0 15px rgba(212, 175, 55, 0.4));
+}
+
+.splash-logo-main {
+font-size: 52px;
+font-weight: 900;
+color: #111111;
+letter-spacing: 2px;
+line-height: 1;
+text-shadow: 0 0 12px rgba(212, 175, 55, 0.5);
+}
+
+.splash-logo-sub {
+color: #6B0F1A;
+font-weight: 900;
+font-size: 18px;
+text-transform: uppercase;
+letter-spacing: 6px;
+margin-top: 6px;
+}
+
+body { 
+background: var(--bg-custom);
+background-attachment: fixed; 
+background-size: cover; 
+color: var(--text-custom); 
+min-height: 100vh; 
+overflow-x: hidden; 
+position: relative;
+transition: background-color 0.5s ease, color 0.5s ease;
+}
+
+.fundo-estatico {
+position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="160" height="110" viewBox="0 0 160 110"><text x="50%" y="50%" text-anchor="middle" font-family="Arial" font-weight="900" font-size="20" fill="rgba(212,175,55,0.03)" transform="rotate(-25 80 55)">7D♣N$</text></svg>');
+background-repeat: repeat; pointer-events: none; z-index: 0;
+}
+
+header { 
+background: rgba(15, 2, 4, 0.95); 
+backdrop-filter: blur(10px);
+-webkit-backdrop-filter: blur(10px);
+position: fixed; top: 0; width: 100%; z-index: 2000; 
+padding: 8px 0; border-bottom: 2px solid rgba(212, 175, 55, 0.3); overflow: hidden;
+box-shadow: 0 8px 25px rgba(0,0,0,0.5);
+}
+
+.header-marquee { display: flex; width: fit-content; animation: move-esq 20s linear infinite; }
+.header-content { display: flex; align-items: center; white-space: nowrap; }
+
+.logo-sub { color: var(--text-custom); font-weight: 900; font-size: 13px; margin-left: 60px; margin-right: 8px; text-transform: uppercase; text-shadow: 0 1px 2px rgba(0,0,0,0.9); opacity: 0.85; }
+.logo-main { font-size: 24px; font-weight: 900; color: var(--text-custom); text-shadow: 0 0 12px rgba(212,175,55,0.8); }
+
+.led-container-inline { 
+background: rgba(15, 2, 4, 0.95); 
+backdrop-filter: blur(10px);
+-webkit-backdrop-filter: blur(10px);
+padding: 6px 0; overflow: hidden; 
+border: 1px solid rgba(212, 175, 55, 0.25);
+border-radius: 12px;
+margin: 6px 12px 6px 12px;
+box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+}
+
+.led-marquee { display: flex; width: fit-content; animation: move-dir 20s linear infinite; }
+.led-content { display: flex; align-items: center; white-space: nowrap; }
+.led-text { font-weight: 900; font-size: 14px; color: var(--text-custom); text-transform: uppercase; padding-left: 60px; text-shadow: 0 0 8px rgba(212,175,55,0.5); }
+
+@keyframes move-esq { 0% { transform: translateX(-50%); } 100% { transform: translateX(0); } }
+@keyframes move-dir { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+.main-scroll-home { padding-top: 48px; padding-bottom: 130px; position: relative; z-index: 10; }
+.main-scroll-perfil { padding-top: 15px; padding-bottom: 130px; position: relative; z-index: 10; }
+
+/* PAINEL DE CONTROLES RETRÁTIL */
+.painel-controles-fixed {
+position: fixed;
+bottom: 0;
+left: 0;
+width: 100%;
+background: rgba(15, 2, 4, 0.95);
+backdrop-filter: blur(12px);
+-webkit-backdrop-filter: blur(12px);
+border-top: 2px solid rgba(212, 175, 55, 0.35);
+z-index: 3000;
+display: flex;
+flex-direction: column;
+padding: 8px 12px;
+box-shadow: 0 -5px 20px rgba(0,0,0,0.7);
+gap: 6px;
+}
+
+.painel-botoes-topo {
+display: flex;
+justify-content: space-around;
+align-items: center;
+width: 100%;
+gap: 10px;
+}
+
+.label-modo-cor {
+font-size: 11px;
+font-weight: 900;
+color: var(--text-custom);
+text-transform: uppercase;
+letter-spacing: 1px;
+padding: 8px 16px;
+background: rgba(25, 4, 7, 0.9);
+border: 1px solid rgba(212, 175, 55, 0.4);
+border-radius: 20px;
+cursor: pointer;
+text-align: center;
+flex: 1;
+box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+transition: all 0.2s ease;
+text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+}
+
+.label-modo-cor:active {
+transform: scale(0.96);
+border-color: #D4AF37;
+}
+
+.carrossel-cores-fixed {
+display: none;
+gap: 8px;
+overflow-x: auto;
+padding: 6px 4px;
+scroll-behavior: smooth;
+-webkit-overflow-scrolling: touch;
+align-items: center;
+background: rgba(10, 1, 3, 0.9);
+border-radius: 12px;
+border: 1px solid rgba(212, 175, 55, 0.2);
+}
+
+.carrossel-cores-fixed.ativo {
+display: flex;
+}
+
+.carrossel-cores-fixed::-webkit-scrollbar { height: 3px; }
+.carrossel-cores-fixed::-webkit-scrollbar-thumb { background: #D4AF37; border-radius: 2px; }
+
+.item-cor {
+flex: 0 0 30px;
+height: 30px;
+border-radius: 50%;
+border: 2px solid rgba(255, 255, 255, 0.6);
+cursor: pointer;
+transition: transform 0.2s, box-shadow 0.2s;
+box-shadow: 0 2px 5px rgba(0,0,0,0.5);
+}
+
+.item-cor:active {
+transform: scale(0.9);
+box-shadow: 0 0 10px #D4AF37;
+}
+
+.sponsor-banner-card {
+margin: 6px 12px 0 12px;
+background: #111;
+border: 6px solid #1c1c1c;
+border-radius: 24px;
+padding: 6px;
+box-shadow: 0 12px 30px rgba(0,0,0,0.8), inset 0 2px 5px rgba(255,255,255,0.1), 0 0 0 2px rgba(212, 175, 55, 0.4);
+text-align: center;
+position: relative;
+}
+
+.sponsor-banner-card::after {
+content: '';
+position: absolute;
+bottom: -10px;
+left: 50%;
+transform: translateX(-50%);
+width: 30px;
+height: 6px;
+background: #222;
+border-radius: 3px;
+border: 1px solid rgba(212,175,55,0.3);
+box-shadow: 0 2px 4px rgba(0,0,0,0.8);
+}
+
+.sponsor-banner-container {
+position: relative;
+width: 100%;
+aspect-ratio: 16 / 9;
+height: auto;
+border-radius: 14px;
+overflow: hidden;
+background: #000;
+display: flex;
+align-items: center;
+justify-content: center;
+border: 2px solid #050505;
+box-shadow: inset 0 0 15px rgba(0,0,0,0.9);
+cursor: pointer;
+}
+
+.sponsor-banner-blur-bg {
+position: absolute;
+top: 0; left: 0; width: 100%; height: 100%;
+background-size: cover;
+background-position: center;
+filter: blur(12px) brightness(0.4);
+transform: scale(1.1);
+z-index: 1;
+pointer-events: none;
+}
+
+.sponsor-banner-img {
+position: relative;
+width: 100%;
+height: 100%;
+object-fit: cover;
+border-radius: 12px;
+transition: opacity 0.5s ease-in-out;
+z-index: 2;
+}
+
+.banner-badge {
+position: absolute;
+bottom: 8px;
+left: 8px;
+background: rgba(15, 2, 4, 0.85);
+border: 1px solid #D4AF37;
+color: var(--text-custom);
+padding: 4px 10px;
+border-radius: 20px;
+font-size: 10px;
+font-weight: 900;
+text-transform: uppercase;
+letter-spacing: 0.5px;
+box-shadow: 0 4px 10px rgba(0,0,0,0.6);
+pointer-events: none;
+z-index: 5;
+backdrop-filter: blur(4px);
+max-width: 90%;
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+}
+
+.cat-scroll { 
+display: flex; 
+overflow-x: auto; 
+padding: 6px 0; 
+scrollbar-width: none; 
+scroll-snap-type: x mandatory;
+-webkit-overflow-scrolling: touch;
+width: 100%;
+}
+
+.cat-scroll::-webkit-scrollbar { display: none; }
+
+.cat-item { 
+text-align: center; 
+flex: 0 0 25%; 
+width: 25%;
+max-width: 25%; 
+cursor: pointer; 
+scroll-snap-align: start;
+padding: 0 2px;
+box-sizing: border-box;
+}
+
+.cat-icon { 
+width: 54px; 
+height: 54px; 
+background: rgba(25, 4, 7, 0.9); 
+border-radius: 14px; 
+display: flex; align-items: center; justify-content: center; 
+font-size: 22px; 
+border: 2px solid rgba(212, 175, 55, 0.35); 
+margin: 0 auto; 
+box-shadow: 0 4px 12px rgba(0,0,0,0.4), inset 0 1px 2px rgba(255,255,255,0.1);
+backdrop-filter: blur(5px);
+transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+transform: perspective(600px) rotateX(8deg);
+}
+
+.cat-item:active .cat-icon { transform: perspective(600px) rotateX(0deg) scale(0.94); }
+.cat-item.active .cat-icon { border-color: var(--gold); box-shadow: 0 0 18px rgba(212, 175, 55, 0.6), inset 0 1px 2px rgba(255,255,255,0.2); transform: perspective(600px) rotateX(0deg) scale(1.04); }
+
+.cat-item span { display: block; font-size: 10px; margin-top: 4px; font-weight: 900; text-transform: uppercase; color: var(--text-custom); text-shadow: 0 1px 3px rgba(0,0,0,0.9); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.category-sections-container {
+padding: 6px 12px;
+display: flex;
+flex-direction: column;
+gap: 16px;
+}
+
+.category-row-block {
+background: transparent;
+border: none;
+border-radius: 16px;
+padding: 4px 0 8px 0;
+}
+
+.category-row-header {
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 0 4px 6px 4px;
+margin-bottom: 6px;
+}
+
+.category-row-title {
+font-size: 14px;
+font-weight: 900;
+color: var(--text-custom);
+text-transform: uppercase;
+text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+display: flex;
+align-items: center;
+gap: 6px;
+}
+
+.category-row-scroll {
+display: flex;
+overflow-x: auto;
+overflow-y: hidden;
+padding: 0 2px;
+scrollbar-width: none;
+scroll-snap-type: x mandatory;
+-webkit-overflow-scrolling: touch;
+gap: 10px;
+width: 100%;
+min-height: 140px;
+align-items: center;
+}
+
+.category-row-scroll::-webkit-scrollbar { display: none; }
+
+.category-item-card {
+flex: 0 0 148px;
+width: 148px;
+background: #111;
+border: 4px solid #1c1c1c;
+border-radius: 18px;
+padding: 4px;
+box-shadow: 0 8px 20px rgba(0,0,0,0.7), inset 0 1px 3px rgba(255,255,255,0.1), 0 0 0 1px rgba(212, 175, 55, 0.3);
+scroll-snap-align: start;
+cursor: pointer;
+display: flex;
+flex-direction: column;
+transition: transform 0.2s ease;
+position: relative;
+}
+
+.category-item-card:active { transform: scale(0.96); }
+
+.category-item-img-box {
+width: 100%;
+aspect-ratio: 1/1;
+position: relative;
+overflow: hidden;
+background: #000;
+border-radius: 12px;
+display: flex;
+align-items: center;
+justify-content: center;
+border: 1px solid #050505;
+box-shadow: inset 0 0 10px rgba(0,0,0,0.9);
+}
+
+.category-item-blur {
+position: absolute;
+top: 0; left: 0; width: 100%; height: 100%;
+background-size: cover;
+background-position: center;
+filter: blur(8px) brightness(0.5);
+transform: scale(1.1);
+z-index: 1;
+pointer-events: none;
+}
+
+.category-item-img-box img {
+position: relative;
+width: 100%;
+height: 100%;
+object-fit: cover;
+z-index: 2;
+}
+
+.category-item-info {
+padding: 6px 4px 2px 4px;
+display: flex;
+flex-direction: column;
+gap: 2px;
+background: transparent;
+}
+
+.category-item-name {
+font-size: 11px;
+font-weight: 900;
+color: var(--text-custom);
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+text-transform: uppercase;
+}
+
+.category-item-price {
+font-size: 12px;
+font-weight: 900;
+color: var(--text-custom);
+text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+opacity: 0.95;
+}
+
+.empty-category-message {
+width: 100%;
+text-align: center;
+font-size: 11px;
+font-weight: 900;
+color: var(--text-custom);
+opacity: 0.7;
+text-transform: uppercase;
+letter-spacing: 1px;
+padding: 10px 0;
+}
+
+.product-grid-vertical { 
+display: grid;
+grid-template-columns: repeat(2, 1fr);
+gap: 12px;
+padding: 6px 12px 16px 12px;
+width: 100%;
+box-sizing: border-box;
+}
+
+.card { 
+background: #111;
+border: 5px solid #1c1c1c;
+border-radius: 20px;
+padding: 5px;
+box-shadow: 0 10px 25px rgba(0,0,0,0.7), inset 0 1px 3px rgba(255,255,255,0.1), 0 0 0 1px rgba(212, 175, 55, 0.35);
+transition: transform 0.2s ease;
+display: flex;
+flex-direction: column;
+cursor: pointer;
+width: 100%;
+box-sizing: border-box;
+position: relative;
+}
+
+.card:active { transform: scale(0.96); }
+
+.card-img-container {
+width: 100%;
+aspect-ratio: 1/1;
+position: relative;
+overflow: hidden;
+background: #000;
+border-radius: 14px;
+display: flex;
+align-items: center;
+justify-content: center;
+border: 1px solid #050505;
+box-shadow: inset 0 0 12px rgba(0,0,0,0.9);
+}
+
+.card-blur-bg {
+position: absolute;
+top: 0; left: 0; width: 100%; height: 100%;
+background-size: cover;
+background-position: center;
+filter: blur(10px) brightness(0.5);
+transform: scale(1.1);
+z-index: 1;
+pointer-events: none;
+}
+
+.card img { 
+position: relative;
+width: 100%; 
+height: 100%; 
+object-fit: cover; 
+z-index: 2;
+}
+
+.whatsapp-float-icon {
+position: absolute;
+bottom: 12px;
+right: 12px;
+background: #25D366;
+color: #fff;
+width: 52px;
+height: 52px;
+border-radius: 50%;
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 28px;
+text-decoration: none;
+box-shadow: 0 6px 20px rgba(0,0,0,0.6), inset 0 2px 4px rgba(255,255,255,0.4);
+border: 2px solid #fff;
+z-index: 5;
+transition: transform 0.2s ease;
+}
+
+.whatsapp-float-icon:active { transform: scale(0.92); }
+
+.modal-full { 
+position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+background: rgba(11, 2, 4, 0.96); 
+backdrop-filter: blur(16px);
+-webkit-backdrop-filter: blur(16px);
+z-index: 5000; display: none; overflow-y: auto; padding: 20px 14px; 
+}
+
+.modal-content-box {
+max-width: 440px; margin: 0 auto; width: 100%;
+padding-bottom: 30px;
+color: var(--text-custom);
+}
+
+#viewModal .modal-content-box {
+min-height: calc(100vh - 40px);
+display: flex;
+flex-direction: column;
+justify-content: space-between;
+}
+
+.detail-card {
+background: transparent;
+border-radius: 0;
+padding: 8px 4px;
+margin-bottom: 12px;
+border: none;
+box-shadow: none;
+backdrop-filter: none;
+}
+
+.input-card { 
+background: rgba(25, 4, 7, 0.85); 
+border-radius: 16px; 
+padding: 14px 18px; 
+margin-bottom: 14px; 
+border: 2px solid rgba(212, 175, 55, 0.3); 
+backdrop-filter: blur(10px);
+box-shadow: 0 6px 18px rgba(0,0,0,0.4), inset 0 1px 2px rgba(255,255,255,0.1);
+transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.input-card:focus-within {
+border-color: #D4AF37;
+box-shadow: 0 0 15px rgba(212, 175, 55, 0.4);
+}
+
+.input-card label {
+display: block;
+font-size: 11px;
+font-weight: 900;
+color: var(--text-custom);
+text-transform: uppercase;
+margin-bottom: 6px;
+letter-spacing: 0.8px;
+text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+opacity: 0.9;
+}
+
+.input-card input, .input-card textarea, .input-card select { 
+width: 100%; background: transparent; border: none; color: var(--text-custom); outline: none; padding: 4px 0; font-size: 16px; font-weight: 700; 
+}
+
+.input-card select option { background: #3D0007; color: var(--text-custom); }
+.input-card textarea { height: 100px; resize: none; }
+.input-card input::placeholder, .input-card textarea::placeholder { color: var(--text-custom); opacity: 0.4; font-weight: 600; }
+
+.condition-selector {
+display: flex;
+gap: 10px;
+margin-top: 4px;
+}
+
+.condition-btn {
+flex: 1;
+background: rgba(15, 2, 4, 0.8);
+border: 2px solid rgba(212, 175, 55, 0.3);
+border-radius: 12px;
+padding: 10px;
+text-align: center;
+color: var(--text-custom);
+font-weight: 900;
+font-size: 13px;
+cursor: pointer;
+text-transform: uppercase;
+transition: all 0.2s ease;
+}
+
+.condition-btn.active {
+background: linear-gradient(135deg, #D4AF37 0%, #AA7C11 100%);
+color: #111;
+border-color: #FFE58F;
+box-shadow: 0 0 12px rgba(212,175,55,0.4);
+}
+
+.badge-condition {
+display: inline-block;
+background: rgba(212, 175, 55, 0.15);
+border: 1px solid #D4AF37;
+color: var(--text-custom);
+padding: 3px 10px;
+border-radius: 20px;
+font-size: 10px;
+font-weight: 900;
+text-transform: uppercase;
+letter-spacing: 0.5px;
+}
+
+.badge-status {
+display: inline-block;
+background: rgba(37, 211, 102, 0.15);
+border: 1px solid #25D366;
+color: #25D366;
+padding: 3px 10px;
+border-radius: 20px;
+font-size: 10px;
+font-weight: 900;
+text-transform: uppercase;
+letter-spacing: 0.5px;
+}
+
+.badge-status.vendido {
+background: rgba(255, 77, 77, 0.15);
+border: 1px solid #FF4D4D;
+color: #FF4D4D;
+}
+
+.status-changer {
+display: flex;
+gap: 8px;
+margin-top: 8px;
+}
+
+.status-option-btn {
+flex: 1;
+background: rgba(15, 2, 4, 0.7);
+border: 1px solid rgba(212,175,55,0.3);
+border-radius: 10px;
+padding: 6px;
+font-size: 10px;
+font-weight: 900;
+color: var(--text-custom);
+opacity: 0.8;
+cursor: pointer;
+text-transform: uppercase;
+text-align: center;
+}
+
+.status-option-btn.active {
+border-color: #D4AF37;
+color: var(--text-custom);
+opacity: 1;
+background: rgba(212,175,55,0.1);
+}
+
+.mini-tv-preview {
+background: #111;
+border: 4px solid #1c1c1c;
+border-radius: 16px;
+padding: 4px;
+margin-bottom: 14px;
+box-shadow: 0 8px 20px rgba(0,0,0,0.6), inset 0 1px 3px rgba(255,255,255,0.1);
+display: flex;
+align-items: center;
+gap: 12px;
+}
+
+.mini-tv-img {
+width: 64px;
+height: 64px;
+border-radius: 10px;
+object-fit: cover;
+background: #000;
+border: 1px solid #050505;
+}
+
+.mini-tv-info {
+flex: 1;
+overflow: hidden;
+padding-right: 6px;
+}
+
+.mini-tv-title {
+font-size: 12px;
+font-weight: 900;
+color: var(--text-custom);
+text-transform: uppercase;
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+margin-bottom: 4px;
+}
+
+.mini-tv-price {
+font-size: 13px;
+font-weight: 900;
+color: var(--text-custom);
+opacity: 0.95;
+}
+
+.modal-led-container {
+background: rgba(15, 2, 4, 0.9);
+border: 2px solid rgba(212, 175, 55, 0.4);
+border-radius: 20px;
+padding: 18px 0;
+overflow: hidden;
+margin-top: auto;
+margin-bottom: 12px;
+width: 100%;
+backdrop-filter: blur(8px);
+box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+}
+
+.modal-led-marquee {
+display: flex;
+width: fit-content;
+animation: move-esq 25s linear infinite;
+}
+
+.modal-led-content {
+display: flex;
+align-items: center;
+white-space: nowrap;
+}
+
+.modal-led-content span {
+font-weight: 900;
+font-size: 20px;
+color: var(--text-custom);
+text-transform: uppercase;
+padding-left: 30px;
+text-shadow: 0 0 10px rgba(212,175,55,0.6);
+letter-spacing: 1px;
+}
+
+.btn-finish { 
+background: linear-gradient(135deg, #D4AF37 0%, #AA7C11 100%); 
+color: #111; 
+width: 100%; 
+padding: 16px; 
+border-radius: 50px; 
+font-weight: 900; 
+border: 2px solid #FFE58F; 
+margin-top: 8px; 
+cursor: pointer; 
+text-transform: uppercase; 
+backdrop-filter: blur(5px);
+box-shadow: 0 8px 20px rgba(0,0,0,0.4), 0 0 15px rgba(212,175,55,0.4); 
+text-align: center; 
+text-decoration: none; 
+display: block; 
+font-size: 16px; 
+text-shadow: 0 1px 1px rgba(255,255,255,0.4);
+transition: transform 0.1s ease;
+}
+
+.btn-finish:active { transform: scale(0.98); }
+
+.btn-del { 
+background: linear-gradient(135deg, #8B0000 0%, #4A0000 100%); 
+color: #FFF; 
+width: 100%; 
+padding: 16px; 
+border-radius: 50px; 
+font-weight: 900; 
+border: 2px solid #FF4D4D; 
+margin-top: 8px; 
+cursor: pointer; 
+text-align: center; 
+backdrop-filter: blur(5px);
+box-shadow: 0 8px 20px rgba(0,0,0,0.4); 
+font-size: 16px; 
+text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+transition: transform 0.1s ease;
+}
+
+.btn-del:active { transform: scale(0.98); }
+
+#customAlert { 
+position: fixed; top: 15px; left: 50%; transform: translateX(-50%); 
+background: rgba(15, 2, 4, 0.98); 
+border: 2px solid #D4AF37; 
+padding: 14px 28px; border-radius: 50px; z-index: 9999; display: none; 
+backdrop-filter: blur(10px);
+box-shadow: 0 10px 25px rgba(0,0,0,0.6), 0 0 20px rgba(212,175,55,0.5); 
+color: var(--text-custom); font-weight: 900; text-align: center; white-space: nowrap; font-size: 14px; 
+}
+
+.auto-sponsor-status {
+background: rgba(25, 4, 7, 0.85);
+border: 2px solid #D4AF37;
+border-radius: 16px;
+padding: 12px 14px;
+margin: 0 12px 14px 12px;
+text-align: center;
+font-size: 12px;
+font-weight: 900;
+color: var(--text-custom);
+backdrop-filter: blur(5px);
+box-shadow: 0 8px 20px rgba(0,0,0,0.5), 0 0 15px rgba(212,175,55,0.3);
+text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+}
+
+#termsModal {
+position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+background: rgba(10, 1, 3, 0.95); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); z-index: 10000; display: none;
+align-items: center; justify-content: center; padding: 15px;
+}
+
+.terms-card {
+background: rgba(25, 4, 7, 0.98); border: 2px solid #D4AF37; border-radius: 20px;
+padding: 20px; max-width: 400px; width: 100%; max-height: 85vh;
+display: flex; flex-direction: column; backdrop-filter: blur(10px);
+box-shadow: 0 12px 35px rgba(0,0,0,0.7), 0 0 25px rgba(212,175,55,0.3);
+position: relative; z-index: 10001;
+color: var(--text-custom);
+}
+
+.terms-content {
+overflow-y: auto; font-size: 13px; line-height: 1.5; color: var(--text-custom); opacity: 0.9; margin: 10px 0; text-align: left;
+}
+
+.terms-content h3 { color: var(--text-custom); font-size: 14px; margin-top: 10px; margin-bottom: 4px; text-shadow: 0 1px 2px rgba(0,0,0,0.8); }
+
+.patrimonio-total-card {
+margin: 8px 12px 0 12px;
+background: transparent;
+border: none;
+border-radius: 0;
+padding: 4px;
+box-shadow: none;
+text-align: center;
+}
+
+.patrimonio-total-inner {
+background: rgba(25, 4, 7, 0.85);
+border: 2px solid rgba(212, 175, 55, 0.35);
+border-radius: 16px;
+padding: 12px 16px;
+backdrop-filter: blur(10px);
+box-shadow: 0 6px 18px rgba(0,0,0,0.4), inset 0 1px 2px rgba(255,255,255,0.1);
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+gap: 4px;
+}
+
+.patrimonio-total-label {
+font-size: 11px;
+font-weight: 900;
+color: var(--text-custom);
+text-transform: uppercase;
+letter-spacing: 1px;
+text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+opacity: 0.9;
+}
+
+.patrimonio-total-value {
+font-size: 24px;
+font-weight: 900;
+color: var(--text-custom);
+text-shadow: 0 0 10px rgba(212, 175, 55, 0.5);
+}
+</style>
+</head>
+
+<body>
+
+<div id="splashScreen">
+  <div class="splash-logo-box">
+    <div class="splash-logo-main">7D♣N$</div>
+    <div class="splash-logo-sub">ANUNCIADOS</div>
+  </div>
+</div>
+
+<div id="customAlert">⚠️ PREENCHA TUDO!</div>
+
+<div id="termsModal">
+  <div class="terms-card">
+    <h2 style="color:var(--text-custom); text-align:center; font-size:18px; font-weight:900; text-shadow: 0 1px 2px rgba(0,0,0,0.8);">TERMOS DA VITRINE</h2>
+    <div class="terms-content">
+      <p>Bem-vindo ao <strong>7D♣N$</strong>! Ao utilizar nosso aplicativo, você concorda com as seguintes condições:</p>
+      <h3>1. Natureza da Plataforma</h3>
+      <p>Este aplicativo é exclusivamente uma <strong>vitrine digital de anúncios</strong> para aproximar quem vende de quem compra. Não somos intermediadores de compra, venda, pagamentos ou entregas.</p>
+      <h3>2. Limite de Imagens</h3>
+      <p>Para garantir leveza e rapidez, cada produto ou serviço permite a postagem de foto principal.</p>
+      <h3>3. Contato Direto</h3>
+      <p>Todas as negociações e combinações são feitas de forma direta e independente entre os usuários através do WhatsApp.</p>
+    </div>
+    <button class="btn-finish" onclick="aceitarTermos()">CONCORDAR E CONTINUAR</button>
+  </div>
+</div>
+
+<div class="fundo-estatico"></div>
+
+<header id="mainHeader">
+<div class="header-marquee">
+<div class="header-content">
+<span class="logo-sub">ANUNCIADOS</span><span class="logo-main">7D♣N$</span>
+<span class="logo-sub">ANUNCIADOS</span><span class="logo-main">7D♣N$</span>
+</div>
+<div class="header-content">
+<span class="logo-sub">ANUNCIADOS</span><span class="logo-main">7D♣N$</span>
+<span class="logo-sub">ANUNCIADOS</span><span class="logo-main">7D♣N$</span>
+</div>
+</div>
+</header>
+
+<div class="main-scroll-home" id="mainScrollArea">
+<div id="home" class="screen">
+
+<div class="sponsor-banner-card">
+    <div class="sponsor-banner-container" onclick="gerenciarBannerPatrocinador()">
+        <input type="file" id="bannerImgInput" accept="image/*,video/*" hidden onchange="subirMidiaBanner(this)">
+        <div id="sponsorBannerBlur" class="sponsor-banner-blur-bg" style="background-image: url('https://images.unsplash.com/photo-1557804506-669a67965ba0?w=600&auto=format&fit=crop&q=60');"></div>
+        <img id="sponsorBannerImg" class="sponsor-banner-img" src="https://images.unsplash.com/photo-1557804506-669a67965ba0?w=600&auto=format&fit=crop&q=60" alt="Banner Patrocínio">
+        <video id="sponsorBannerVideo" class="sponsor-banner-img" muted playsinline loop autoplay style="display: none; object-fit: cover;"></video>
+        <div class="banner-badge" id="bannerBadge">⭐ PATROCINADOR OFICIAL</div>
+    </div>
+</div>
+
+<div class="patrimonio-total-card">
+    <div class="patrimonio-total-inner">
+        <div class="patrimonio-total-label">💎 Patrimônio Total Anunciado</div>
+        <div class="patrimonio-total-value" id="patrimonioTotalValor">R$ 0,00</div>
+    </div>
+</div>
+
+<div class="led-container-inline">
+<div class="led-marquee">
+<div class="led-content">
+<span class="led-text">  🇮🇱  O SENHOR  É MEU PASTOR  E NADA ME  FALTARÁ 🇮🇱</span>
+</div>
+<div class="led-content">
+<span class="led-text">  🇮🇱 O SENHOR É MEU PASTOR E NADA ME FALTARÁ 🇮🇱</span>
+</div>
+</div>
+</div>
+
+<div class="cat-scroll" id="catMenu"></div>
+<div id="grid"></div>
+</div>
+
+<div id="perfil" class="screen" style="display:none;">
+    <div class="auto-sponsor-status">
+        ♣ SEJA PATROCINADORES ATIVO (7D♣N$)
+    </div>
+<div style="text-align:center; padding:5px 15px 15px 15px;">
+    <div style="font-size: 45px; margin-bottom: 4px;">🇧🇷</div>
+    <h2 style="font-weight: 900; margin-bottom: 12px; font-size: 20px; color: var(--text-custom); text-shadow: 0 1px 2px rgba(0,0,0,0.8);">MEUS ANÚNCIOS</h2>
+    <button class="btn-finish" onclick="openPublish()" style="max-width: 240px; margin: 0 auto 14px auto;">NOVO ANÚNCIO</button>
+</div>
+<div id="my-list" class="product-grid-vertical" style="padding: 0 12px;"></div>
+</div>
+</div>
+
+<!-- PAINEL DE CONTROLES COM BOTÕES RETRÁTEIS -->
+<div class="painel-controles-fixed" id="painelControles">
+    <div class="painel-botoes-topo">
+        <div class="label-modo-cor" onclick="togglePaleta('fundo')">🎨 Fundo</div>
+        <div class="label-modo-cor" onclick="togglePaleta('texto')">✍️ Letras</div>
+    </div>
+    <div class="carrossel-cores-fixed" id="carrosselCoresFundo"></div>
+    <div class="carrossel-cores-fixed" id="carrosselCoresTexto"></div>
+</div>
+
+<div id="viewModal" class="modal-full">
+    <div class="modal-content-box" id="detailContent"></div>
+</div>
+
+<div id="publishModal" class="modal-full">
+<div class="modal-content-box" style="padding-top: 10px;">
+<div style="text-align: center; margin-bottom: 14px;">
+    <div style="font-size: 28px; margin-bottom: 2px;">💎</div>
+    <h2 id="modalTitle" style="font-weight: 900; color: var(--text-custom); font-size: 22px; text-shadow: 0 1px 2px rgba(0,0,0,0.8); text-transform: uppercase;">ANUNCIAR</h2>
+</div>
+
+<div class="mini-tv-preview">
+    <img id="previewMiniImg" class="mini-tv-img" src="https://images.unsplash.com/photo-1557804506-669a67965ba0?w=600&auto=format&fit=crop&q=60">
+    <div class="mini-tv-info">
+        <div id="previewMiniTitle" class="mini-tv-title">NOME DO PRODUTO</div>
+        <div id="previewMiniPrice" class="mini-tv-price">R$ 0,00</div>
+    </div>
+</div>
+
+<div class="detail-card" onclick="document.getElementById('fileIn').click()" style="cursor:pointer; padding: 14px; text-align:center; border: 2px dashed #D4AF37; background: rgba(25,4,7,0.6); border-radius: 16px;">
+    <div id="upTxt" style="font-weight:900; color:var(--text-custom); font-size:14px; padding:14px 0; text-shadow: 0 1px 2px rgba(0,0,0,0.8);">📷 TOQUE PARA ADICIONAR FOTO</div>
+    <img id="imgPre" style="width:100%; max-height: 200px; object-fit:contain; display:none; border-radius:12px; margin: 0 auto; box-shadow: 0 4px 12px rgba(0,0,0,0.5);">
+    <input type="file" id="fileIn" accept="image/*" style="display:none;" onchange="preview(this)">
+</div>
+
+<div class="input-card">
+    <label>CONDIÇÃO DO ITEM</label>
+    <div class="condition-selector">
+        <div id="btnCondNovo" class="condition-btn active" onclick="setCondicao('Novo')">Novo</div>
+        <div id="btnCondUsado" class="condition-btn" onclick="setCondicao('Usado')">Usado / Seminovos</div>
+    </div>
+</div>
+
+<div class="input-card">
+    <label>CATEGORIA</label>
+    <select id="tCat"></select>
+</div>
+
+<div class="input-card">
+    <label>TÍTULO DO PRODUTO</label>
+    <input type="text" id="tTitle" placeholder="Ex: iPhone 13 Pro Max" oninput="atualizarPreviewTempoReal()">
+</div>
+
+<div class="input-card" id="priceInputCard">
+    <label>VALOR (R$)</label>
+    <input type="text" id="tPrice" placeholder="Ex: 1500,00" oninput="atualizarPreviewTempoReal()">
+</div>
+
+<div class="input-card">
+    <label>WHATSAPP (COM DDD)</label>
+    <input type="number" id="tPhone" placeholder="Ex: 31999999999">
+</div>
+
+<div class="input-card">
+    <label>DESCRIÇÃO COMPLETA</label>
+    <textarea id="tDesc" placeholder="Detalhes do produto ou serviço..."></textarea>
+</div>
+
+<button id="btnAction" class="btn-finish" onclick="publish()">SALVAR ANÚNCIO</button>
+<button class="btn-del" onclick="closeModal('publishModal')">CANCELAR</button>
+</div>
+</div>
+
+<div id="adminAuthModal" class="modal-full" style="display: none;">
+  <div class="modal-content-box" style="max-width: 320px; margin: 20vh auto 0 auto;">
+    <div class="detail-card" style="text-align: center;">
+      <h3 style="color:var(--text-custom); margin-bottom: 12px; font-weight:900; font-size:18px;">🔒 ÁREA ADMIN</h3>
+      <p style="font-size:12px; margin-bottom: 12px; color:var(--text-custom); opacity:0.8; font-weight:700;">DIGITE A SENHA PARA ALTERAR O VÍDEO DO PATROCINADOR</p>
+      <div class="input-card">
+        <input type="password" id="adminPasswordInput" placeholder="DIGITE A SENHA" style="text-align:center;">
+      </div>
+      <button class="btn-finish" onclick="confirmarSenhaAdmin()">CONFIRMAR</button>
+      <button class="btn-del" onclick="closeModal('adminAuthModal')" style="margin-top:8px;">CANCELAR</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SENHA_ADMIN = "século XXI";
+
+setTimeout(() => {
+    const splash = document.getElementById('splashScreen');
+    if (splash) splash.classList.add('hide');
+}, 2500);
+
+function getStorage(key) {
+    try { return localStorage.getItem(key); } catch(e) { return null; }
+}
+function setStorage(key, val) {
+    try { localStorage.setItem(key, val); } catch(e) {}
+}
+
+const firebaseConfig = { apiKey: "AIzaSyDl4jR_gOH5KKwVbDEMHnbtjhO5QrLNLtE", authDomain: "anunciados-7dons.firebaseapp.com", projectId: "anunciados-7dons", databaseURL: "https://anunciados-7dons-default-rtdb.firebaseio.com/", storageBucket: "anunciados-7dons.firebasestorage.app", messagingSenderId: "999625123770", appId: "1:999625123770:web:63871b39358ae2d1c21f83" };
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+let myTK = getStorage('userTK');
+if(!myTK) {
+    myTK = 'TK' + Math.floor(Math.random() * 9999999);
+    setStorage('userTK', myTK);
+}
+
+let categoriaAtual = 'Tudo';
+let products = [];
+let bannerPersonalizado = null;
+let condicaoSelecionada = 'Novo';
+
+const cacheBanner = getStorage('patrocinador_banner_custom');
+if (cacheBanner) {
+    try { bannerPersonalizado = JSON.parse(cacheBanner); } catch(e) { bannerPersonalizado = cacheBanner; }
+}
+
+db.ref('patrocinador_banner').on('value', snap => {
+    const val = snap.val();
+    if (val) {
+        bannerPersonalizado = val;
+        setStorage('patrocinador_banner_custom', typeof val === 'object' ? JSON.stringify(val) : val);
+    }
+    atualizarBannerExclusivo();
+});
+
+function atualizarBannerExclusivo() {
+    const imgEl = document.getElementById('sponsorBannerImg');
+    const blurEl = document.getElementById('sponsorBannerBlur');
+    const videoEl = document.getElementById('sponsorBannerVideo');
+    const badgeEl = document.getElementById('bannerBadge');
+    if (!imgEl || !videoEl) return;
+
+    let midia = { type: 'image', url: 'https://images.unsplash.com/photo-1557804506-669a67965ba0?w=600&auto=format&fit=crop&q=60' };
+
+    if (bannerPersonalizado) {
+        if (typeof bannerPersonalizado === 'string') {
+            midia = { type: 'image', url: bannerPersonalizado };
+        } else {
+            midia = bannerPersonalizado;
+        }
+    }
+
+    if (midia.type === 'video') {
+        imgEl.style.display = 'none';
+        if(blurEl) blurEl.style.backgroundImage = 'none';
+        videoEl.src = midia.url;
+        videoEl.style.display = 'block';
+        badgeEl.innerText = "⭐ ";
+        videoEl.currentTime = 0;
+        videoEl.play().catch(() => {});
+    } else {
+        videoEl.style.display = 'none';
+        videoEl.pause();
+        imgEl.src = midia.url;
+        imgEl.style.display = 'block';
+        if(blurEl) blurEl.style.backgroundImage = `url('${midia.url}')`;
+        badgeEl.innerText = "⭐ ";
+    }
+}
+
+function gerenciarBannerPatrocinador() {
+    document.getElementById('adminPasswordInput').value = '';
+    openModal('adminAuthModal');
+}
+
+function confirmarSenhaAdmin() {
+    const senha = document.getElementById('adminPasswordInput').value;
+    if (senha === SENHA_ADMIN) {
+        closeModal('adminAuthModal');
+        setTimeout(() => {
+            const fileInput = document.getElementById('bannerImgInput');
+            if (fileInput) fileInput.click();
+        }, 150);
+    } else {
+        showAlert("❌ Senha incorreta!");
+    }
+}
+
+function subirMidiaBanner(input) {
+    if (input.files && input.files[0]) {
+        const file = input.files[0];
+        const isVideo = file.type.startsWith('video/');
+        if (file.size > 10 * 1024 * 1024) { showAlert("⚠️ Arquivo muito grande!"); return; }
+
+        const reader = new FileReader();
+        if (isVideo) {
+            reader.onload = e => {
+                const mediaData = { type: 'video', url: e.target.result };
+                bannerPersonalizado = mediaData;
+                setStorage('patrocinador_banner_custom', JSON.stringify(mediaData));
+                db.ref('patrocinador_banner').set(mediaData).catch(err => {});
+                showAlert("✅ Vídeo atualizado!");
+                atualizarBannerExclusivo();
+            };
+            reader.readAsDataURL(file);
+        } else {
+            reader.onload = e => {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const ctx = canvas.getContext('2d');
+                    let width = img.width, height = img.height;
+                    const maxSize = 800;
+                    if (width > height) { if (width > maxSize) { height *= maxSize / width; width = maxSize; } }
+                    else { if (height > maxSize) { width *= maxSize / height; height = maxSize; } }
+                    canvas.width = width; canvas.height = height;
+                    ctx.drawImage(img, 0, 0, width, height);
+                    const compressedBase64 = canvas.toDataURL('image/jpeg', 0.6);
+                    const mediaData = { type: 'image', url: compressedBase64 };
+                    bannerPersonalizado = mediaData;
+                    setStorage('patrocinador_banner_custom', JSON.stringify(mediaData));
+                    db.ref('patrocinador_banner').set(mediaData).catch(err => {});
+                    showAlert("✅ Banner atualizado!");
+                    atualizarBannerExclusivo();
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+    }
+}
+
+function verificarTermos() {
+    const aceitou = getStorage('7dons_aceitou_termos');
+    if (!aceitou) {
+        const modal = document.getElementById('termsModal');
+        if(modal) modal.style.display = 'flex';
+    }
+}
+
+function aceitarTermos() {
+    setStorage('7dons_aceitou_termos', 'true');
+    const modal = document.getElementById('termsModal');
+    if(modal) modal.style.display = 'none';
+}
+
+let selectedImg = "", editingId = null;
+let usuarioModificouCategoria = false;
+
+const categorias = [
+{ id: 'Perfil', nome: 'Perfil', icon: '🇧🇷' },
+{ id: 'Tudo', nome: 'Todos', icon: '🛍️' },
+{ id: 'supermercado', nome: 'Mercado', icon: '🍎' },
+{ id: 'Infantil', nome: 'Infantil', icon: '🧸' },
+{ id: 'Moda', nome: 'Moda', icon: '👕' },
+{ id: 'Celular', nome: 'Celular', icon: '📱' },
+{ id: 'Casa', nome: 'Casa', icon: '🏠' },
+{ id: 'Veículos', nome: 'Veículos', icon: '🚗' },
+{ id: 'Motoboy', nome: 'Entregador', icon: '🏍️' },
+{ id: 'Serviços', nome: 'Serviços', icon: '🛠️' }
+];
+
+const paleta70Cores = [
+    "#0b0204", "#121212", "#1a1a2e", "#16213e", "#0f3460", "#222831", "#393e46", "#22252a", "#2c3e50", "#34495e",
+    "#4a154b", "#3f0d12", "#5c1d24", "#7b1113", "#8b0000", "#a93226", "#cb4335", "#e74c3c", "#ec7063", "#f1948a",
+    "#b9770e", "#d68910", "#f39c12", "#f4d03f", "#f9e79f", "#7d6608", "#9a7d0a", "#b7950b", "#d4ac0d", "#f1c40f",
+    "#196f3d", "#229954", "#28b463", "#52be80", "#a9dfbf", "#117a65", "#138d75", "#16a085", "#48c9b0", "#a3e4d7",
+    "#1b4f72", "#2471a3", "#2980b9", "#5499c7", "#aed6f1", "#4a235a", "#5b2c6f", "#7d3c98", "#8e44ad", "#bb8fce",
+    "#6e2c00", "#7e5109", "#a04000", "#b9770e", "#d35400", "#e67e22", "#eb984e", "#f8c471", "#d35400", "#e59866",
+    "#212f3d", "#273746", "#2c3e50", "#566573", "#85929e", "#b2babb", "#1c1c1c", "#2b2b2b", "#333333", "#000000"
+];
+
+function init() {
+    const catMenu = document.getElementById('catMenu');
+    if(catMenu) {
+        catMenu.innerHTML = categorias.map(c => `<div class="cat-item ${c.id==='Tudo'?'active':''}" onclick="escolherOpcao('${c.id}', this)"><div class="cat-icon">${c.icon}</div><span>${c.nome}</span></div>`).join('');
+    }
+    const tCat = document.getElementById('tCat');
+    if(tCat) {
+        tCat.innerHTML = categorias.filter(c => c.id !== 'Tudo' && c.id !== 'Perfil').map(c => `<option value="${c.id}">${c.icon} ${c.nome}</option>`).join('');
+    }
+
+    const carrosselFundoEl = document.getElementById('carrosselCoresFundo');
+    if (carrosselFundoEl) {
+        carrosselFundoEl.innerHTML = paleta70Cores.map(cor => `<div class="item-cor" style="background-color: ${cor};" onclick="mudarCorFundo('${cor}')" title="${cor}"></div>`).join('');
+    }
+
+    const carrosselTextoEl = document.getElementById('carrosselCoresTexto');
+    if (carrosselTextoEl) {
+        carrosselTextoEl.innerHTML = paleta70Cores.map(cor => `<div class="item-cor" style="background-color: ${cor};" onclick="mudarCorTexto('${cor}')" title="${cor}"></div>`).join('');
+    }
+
+    const corFundoSalva = getStorage('7dons_bg_cor');
+    if (corFundoSalva) {
+        document.documentElement.style.setProperty('--bg-custom', corFundoSalva);
+    }
+
+    const corTextoSalva = getStorage('7dons_text_cor');
+    if (corTextoSalva) {
+        document.documentElement.style.setProperty('--text-custom', corTextoSalva);
+    }
+
+    verificarTermos();
+    window.history.replaceState({ page: 'home' }, '', '');
+    pushBaseState();
+}
+
+function togglePaleta(tipo) {
+    const fEl = document.getElementById('carrosselCoresFundo');
+    const tEl = document.getElementById('carrosselCoresTexto');
+
+    if (tipo === 'fundo') {
+        const estaAtivo = fEl.classList.contains('ativo');
+        fEl.classList.toggle('ativo', !estaAtivo);
+        tEl.classList.remove('ativo');
+    } else {
+        const estaAtivo = tEl.classList.contains('ativo');
+        tEl.classList.toggle('ativo', !estaAtivo);
+        fEl.classList.remove('ativo');
+    }
+}
+
+function mudarCorFundo(corHex) {
+    document.documentElement.style.setProperty('--bg-custom', corHex);
+    setStorage('7dons_bg_cor', corHex);
+    document.getElementById('carrosselCoresFundo').classList.remove('ativo');
+}
+
+function mudarCorTexto(corHex) {
+    document.documentElement.style.setProperty('--text-custom', corHex);
+    setStorage('7dons_text_cor', corHex);
+    document.getElementById('carrosselCoresTexto').classList.remove('ativo');
+}
+
+function pushBaseState() {
+    window.history.pushState({ page: 'home_base' }, '', '');
+}
+
+window.addEventListener('popstate', function(event) {
+    const viewModal = document.getElementById('viewModal');
+    const publishModal = document.getElementById('publishModal');
+    const adminAuthModal = document.getElementById('adminAuthModal');
+    const perfil = document.getElementById('perfil');
+
+    if (viewModal && viewModal.style.display === 'block') { viewModal.style.display = 'none'; pushBaseState(); return; }
+    if (publishModal && publishModal.style.display === 'block') { publishModal.style.display = 'none'; pushBaseState(); return; }
+    if (adminAuthModal && adminAuthModal.style.display === 'block') { adminAuthModal.style.display = 'none'; pushBaseState(); return; }
+    if (perfil && perfil.style.display === 'block') { tab('home'); pushBaseState(); return; }
+    pushBaseState();
+});
+
+window.addEventListener('DOMContentLoaded', () => { 
+    init(); 
+    atualizarBannerExclusivo();
+});
+
+function atualizarPatrimonioTotal() {
+    const el = document.getElementById('patrimonioTotalValor');
+    if (!el) return;
+    let total = 0;
+    products.forEach(p => {
+        if (p.status !== 'vendido' && p.price) {
+            let valorLimpo = String(p.price).replace(/\./g, '').replace(',', '.');
+            let num = parseFloat(valorLimpo);
+            if (!isNaN(num)) {
+                total += num;
+            }
+        }
+    });
+    el.innerText = total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+}
+
+function atualizarTudo() {
+    if (categoriaAtual === 'Tudo') {
+        renderHomeFeed();
+    } else {
+        const filtrados = products.filter(p => p.cat === categoriaAtual);
+        renderFilteredVertical(filtrados);
+    }
+    renderProfile();
+    atualizarPatrimonioTotal();
+}
+
+const cacheSalvo = getStorage('7dons_cache_produtos');
+if (cacheSalvo) {
+    try { products = JSON.parse(cacheSalvo); atualizarTudo(); } catch(e) {}
+}
+
+db.ref('anuncios').on('value', snap => {
+    const data = snap.val();
+    products = data ? Object.keys(data).map(k => ({id: k, views: 0, status: 'disponivel', condition: 'Novo', ...data[k]})) : [];
+    setStorage('7dons_cache_produtos', JSON.stringify(products));
+    atualizarTudo();
+});
+
+function setCondicao(cond) {
+    condicaoSelecionada = cond;
+    document.getElementById('btnCondNovo').classList.toggle('active', cond === 'Novo');
+    document.getElementById('btnCondUsado').classList.toggle('active', cond === 'Usado');
+}
+
+function atualizarPreviewTempoReal() {
+    const t = document.getElementById('tTitle').value.trim();
+    const pr = document.getElementById('tPrice').value.trim();
+    
+    document.getElementById('previewMiniTitle').innerText = t || "NOME DO PRODUTO";
+    document.getElementById('previewMiniPrice').innerText = pr ? "R$ " + pr : "R$ 0,00";
+}
+
+function renderHomeFeed() {
+    const grid = document.getElementById('grid');
+    if(!grid) return;
+
+    const catsValidas = categorias.filter(c => c.id !== 'Tudo' && c.id !== 'Perfil');
+    let htmlGeral = '<div class="category-sections-container">';
+
+    catsValidas.forEach(catObj => {
+        const itensDaCat = products.filter(p => p.cat === catObj.id).slice().reverse();
+        
+        htmlGeral += `
+        <div class="category-row-block">
+            <div class="category-row-header">
+                <div class="category-row-title">
+                    <span>${catObj.icon}</span> ${catObj.nome}
+                </div>
+            </div>
+            <div class="category-row-scroll">
+        `;
+
+        if (itensDaCat.length > 0) {
+            itensDaCat.forEach(p => {
+                const imgUrl = p.img || 'https://images.unsplash.com/photo-1557804506-669a67965ba0?w=600&auto=format&fit=crop&q=60';
+                htmlGeral += `
+                <div class="category-item-card" onclick="openDetails('${p.id}')">
+                    <div class="category-item-img-box">
+                        <div class="category-item-blur" style="background-image: url('${imgUrl}');"></div>
+                        <img src="${imgUrl}">
+                    </div>
+                    <div class="category-item-info">
+                        <span class="category-item-name">${p.title}</span>
+                        <span class="category-item-price">R$ ${p.price}</span>
+                    </div>
+                </div>
+                `;
+            });
+        } else {
+            htmlGeral += `<div class="empty-category-message">Nenhum anúncio nesta categoria</div>`;
+        }
+
+        htmlGeral += `</div></div>`;
+    });
+
+    htmlGeral += '</div>';
+    grid.innerHTML = htmlGeral;
+}
+
+function renderFilteredVertical(list) {
+    const grid = document.getElementById('grid');
+    if(!grid) return;
+    const revList = list.slice().reverse();
+    
+    let html = '<div class="product-grid-vertical">';
+    html += revList.map(p => {
+        const imgUrl = p.img || 'https://images.unsplash.com/photo-1557804506-669a67965ba0?w=600&auto=format&fit=crop&q=60';
+        return `
+        <div class="card" onclick="openDetails('${p.id}')">
+            <div class="card-img-container">
+                <div class="card-blur-bg" style="background-image: url('${imgUrl}');"></div>
+                <img src="${imgUrl}">
+            </div>
+            <div class="category-item-info" style="padding: 8px 4px 4px 4px;">
+                <span class="category-item-name">${p.title}</span>
+                <span class="category-item-price">R$ ${p.price}</span>
+            </div>
+        </div>`;
+    }).join('');
+    html += '</div>';
+    
+    if (revList.length === 0) {
+        html = '<div style="width:100%; text-align:center; padding:30px; font-weight:900; color:var(--text-custom); text-shadow: 0 1px 2px rgba(0,0,0,0.8);">NENHUM ANÚNCIO NESTA CATEGORIA.</div>';
+    }
+    
+    grid.innerHTML = html;
+}
+
+function renderProfile() {
+    const myList = document.getElementById('my-list');
+    if(!myList) return;
+    const mine = products.filter(p => String(p.tk) === String(myTK)).reverse();
+    
+    if (mine.length === 0) {
+        myList.innerHTML = '<p style="grid-column: 1 / -1; text-align:center; padding:20px; font-weight:900; color:var(--text-custom); text-shadow: 0 1px 2px rgba(0,0,0,0.8);">VOCÊ AINDA NÃO TEM ANÚNCIOS PUBLICADOS.</p>';
+        return;
+    }
+
+    myList.innerHTML = mine.map(p => {
+        const imgUrl = p.img || 'https://images.unsplash.com/photo-1557804506-669a67965ba0?w=600&auto=format&fit=crop&q=60';
+        return `
+        <div class="card" onclick="openDetails('${p.id}')">
+            <div class="card-img-container">
+                <div class="card-blur-bg" style="background-image: url('${imgUrl}');"></div>
+                <img src="${imgUrl}">
+            </div>
+            <div class="category-item-info" style="padding: 8px 4px 4px 4px;">
+                <span class="category-item-name">${p.title}</span>
+                <span class="category-item-price">R$ ${p.price}</span>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+function escolherOpcao(id, el) {
+    if (id === 'Perfil') { tab('perfil'); } else { tab('home'); filterCat(id, el); }
+}
+
+function tab(id) {
+    document.querySelectorAll('.screen').forEach(s => s.style.display = 'none');
+    document.getElementById(id).style.display = 'block';
+
+    const header = document.getElementById('mainHeader');
+    const scrollArea = document.getElementById('mainScrollArea');
+
+    if (id === 'perfil') {
+        header.style.display = 'none';
+        scrollArea.className = 'main-scroll-perfil';
+    } else {
+        header.style.display = 'block';
+        scrollArea.className = 'main-scroll-home';
+    }
+}
+
+function filterCat(id, el) {
+    categoriaAtual = id;
+    document.querySelectorAll('.cat-item').forEach(i => i.classList.remove('active'));
+    if(el) el.classList.add('active');
+    atualizarTudo();
+}
+
+function openPublish() {
+    editingId = null;
+    selectedImg = "";
+    usuarioModificouCategoria = false;
+    condicaoSelecionada = 'Novo';
+    setCondicao('Novo');
+    
+    document.getElementById('imgPre').style.display = 'none';
+    document.getElementById('upTxt').style.display = 'block';
+    document.getElementById('previewMiniImg').src = 'https://images.unsplash.com/photo-1557804506-669a67965ba0?w=600&auto=format&fit=crop&q=60';
+    document.getElementById('previewMiniTitle').innerText = 'NOME DO PRODUTO';
+    document.getElementById('previewMiniPrice').innerText = 'R$ 0,00';
+
+    document.getElementById('publishModal').style.display = 'block';
+    document.getElementById('modalTitle').innerText = "ANUNCIAR";
+    document.getElementById('tTitle').value = "";
+    document.getElementById('tPrice').value = "";
+    document.getElementById('tPhone').value = "";
+    document.getElementById('tDesc').value = "";
+}
+
+function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+function openModal(id) { document.getElementById(id).style.display = 'block'; }
+
+function preview(input) {
+    if (input.files && input.files[0]) {
+        const file = input.files[0];
+        const reader = new FileReader();
+        reader.onload = e => {
+            const img = new Image();
+            img.onload = function() {
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                let width = img.width, height = img.height;
+                const maxSize = 800;
+                if (width > height) { if (width > maxSize) { height *= maxSize / width; width = maxSize; } }
+                else { if (height > maxSize) { width *= maxSize / height; height = maxSize; } }
+                canvas.width = width; canvas.height = height;
+                ctx.drawImage(img, 0, 0, width, height);
+                selectedImg = canvas.toDataURL('image/jpeg', 0.7);
+                
+                const imgPre = document.getElementById('imgPre');
+                imgPre.src = selectedImg;
+                imgPre.style.display = 'block';
+                document.getElementById('upTxt').style.display = 'none';
+                document.getElementById('previewMiniImg').src = selectedImg;
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+}
+
+function publish() {
+    const d = { 
+        title: document.getElementById('tTitle').value, 
+        price: document.getElementById('tPrice').value, 
+        phone: document.getElementById('tPhone').value, 
+        desc: document.getElementById('tDesc').value, 
+        cat: document.getElementById('tCat').value, 
+        condition: condicaoSelecionada,
+        status: editingId ? (products.find(x => x.id === editingId)?.status || 'disponivel') : 'disponivel',
+        views: editingId ? (products.find(x => x.id === editingId)?.views || 0) : 0,
+        img: selectedImg || "https://images.unsplash.com/photo-1557804506-669a67965ba0?w=600&auto=format&fit=crop&q=60", 
+        tk: myTK 
+    };
+    if(!d.title || !d.price || !d.phone) return showAlert("⚠️ PREENCHA TUDO!");
+    
+    if(editingId) {
+        db.ref('anuncios/' + editingId).update(d).then(() => { closeModal('publishModal'); }).catch(err => { showAlert("⚠️ Erro."); });
+    } else {
+        db.ref('anuncios').push(d).then(() => { closeModal('publishModal'); }).catch(err => { closeModal('publishModal'); });
+    }
+}
+
+function openDetails(id) {
+    const p = products.find(x => x.id === id);
+    if(!p) return;
+
+    p.views = (p.views || 0) + 1;
+    db.ref('anuncios/' + id).update({ views: p.views }).catch(()=>{});
+
+    const isMine = String(p.tk) === String(myTK);
+    const cleanPhone = String(p.phone).replace(/\D/g, '');
+    const finalPhone = cleanPhone.startsWith('55') ? cleanPhone : '55' + cleanPhone;
+    const msgAuto = encodeURIComponent("Olá, vi seu anúncio *" + p.title + "* por *R$ " + p.price + "* na vitrine 7D♣N$. Ainda está disponível?");
+    const imgUrl = p.img || 'https://images.unsplash.com/photo-1557804506-669a67965ba0?w=600&auto=format&fit=crop&q=60';
+    
+    const statusAtual = p.status || 'disponivel';
+    const statusTexto = statusAtual === 'disponivel' ? 'DISPONÍVEL' : (statusAtual === 'reservado' ? 'NEGOCIANDO' : 'VENDIDO');
+    const statusClasse = statusAtual === 'vendido' ? 'vendido' : '';
+
+    const outrosDoVendedor = products.filter(x => String(x.tk) === String(p.tk) && x.id !== p.id);
+
+    document.getElementById('detailContent').innerHTML = `
+    <div>
+        <div class="detail-card" style="padding: 0; overflow: hidden; margin-bottom: 14px; position: relative; background: #000; border-radius: 24px; box-shadow: 0 12px 30px rgba(0,0,0,0.5);">
+            <div style="position: absolute; top:0; left:0; width:100%; height:100%; background-image: url('${imgUrl}'); background-size: cover; background-position: center; filter: blur(14px) brightness(0.5); transform: scale(1.1); z-index:1;"></div>
+            <img src="${imgUrl}" style="position: relative; width:100%; aspect-ratio: 1/1; object-fit: cover; display:block; z-index:2;">
+            <a href="https://wa.me/${finalPhone}?text=${msgAuto}" target="_blank" class="whatsapp-float-icon" title="Conversar no WhatsApp">💬</a>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 16px; padding: 0 4px;">
+            <div>
+                <span class="badge-condition">${p.condition || 'Novo'}</span>
+                <span class="badge-status ${statusClasse}" id="badgeStatusView">${statusTexto}</span>
+            </div>
+            <div style="font-size: 11px; font-weight: 900; color: var(--text-custom); background: rgba(25,4,7,0.85); padding: 4px 10px; border-radius: 20px; border: 1px solid rgba(212,175,55,0.3);">
+                👁️ ${p.views} visualizações
+            </div>
+        </div>
+
+        ${isMine ? `
+            <div class="input-card" style="padding: 12px 16px; margin-bottom: 16px;">
+                <div style="font-size: 10px; font-weight: 900; color: var(--text-custom); opacity:0.9; text-transform: uppercase; margin-bottom: 6px;">Alterar Status do Anúncio</div>
+                <div class="status-changer">
+                    <div class="status-option-btn ${statusAtual==='disponivel'?'active':''}" onclick="mudarStatusAnúncio('${p.id}', 'disponivel')">Disponível</div>
+                    <div class="status-option-btn ${statusAtual==='reservado'?'active':''}" onclick="mudarStatusAnúncio('${p.id}', 'reservado')">Negociando</div>
+                    <div class="status-option-btn ${statusAtual==='vendido'?'active':''}" onclick="mudarStatusAnúncio('${p.id}', 'vendido')">Vendido</div>
+                </div>
+            </div>
+        ` : ''}
+
+        <div class="detail-card" style="text-align: center; padding: 12px 4px; margin-bottom: 12px;">
+            <div style="font-size: 11px; font-weight: 900; color: var(--text-custom); opacity:0.9; text-transform: uppercase; margin-bottom: 4px; letter-spacing: 1px;">Valor do Anúncio</div>
+            <div style="color:var(--text-custom); font-size: 32px; font-weight: 900; text-shadow: 0 1px 2px rgba(0,0,0,0.8);">R$ ${p.price}</div>
+        </div>
+
+        <div class="detail-card" style="padding: 12px 4px; margin-bottom: 12px;">
+            <div style="font-size: 11px; font-weight: 900; color: var(--text-custom); opacity:0.9; text-transform: uppercase; margin-bottom: 4px; letter-spacing: 1px;">Título</div>
+            <div style="font-size: 20px; font-weight: 900; text-transform: uppercase; color: var(--text-custom); line-height: 1.2;">${p.title}</div>
+        </div>
+
+        <div class="detail-card" style="padding: 12px 4px; margin-bottom: 16px;">
+            <div style="font-size: 11px; font-weight: 900; color: var(--text-custom); opacity:0.9; text-transform: uppercase; margin-bottom: 6px; letter-spacing: 1px;">Descrição Completa</div>
+            <div style="font-size: 15px; font-weight: 700; color: var(--text-custom); line-height: 1.5; white-space: pre-wrap;">${p.desc || 'Sem descrição.'}</div>
+        </div>
+
+        <div style="display: flex; gap: 8px; margin-bottom: 16px;">
+            <button class="btn-finish" style="font-size: 13px; padding: 12px;" onclick="copiarLinkAnuncio('${p.id}')">📋 COPIAR LINK</button>
+            <a href="https://wa.me/?text=${encodeURIComponent('Olha que oferta legal achei na vitrine 7D♣N$: ' + p.title + ' por R$ ' + p.price)}" target="_blank" class="btn-finish" style="font-size: 13px; padding: 12px; text-align:center; text-decoration:none;">📤 COMPARTILHAR</a>
+        </div>
+
+        ${outrosDoVendedor.length > 0 ? `
+            <div class="input-card" style="padding: 14px; margin-bottom: 16px;">
+                <div style="font-size: 11px; font-weight: 900; color: var(--text-custom); opacity:0.9; text-transform: uppercase; margin-bottom: 10px; letter-spacing: 1px;">Mais anúncios deste vendedor</div>
+                <div style="display: flex; overflow-x: auto; gap: 10px; padding-bottom: 4px; scrollbar-width: none;">
+                    ${outrosDoVendedor.map(o => `
+                        <div onclick="openDetails('${o.id}')" style="flex: 0 0 110px; background: #111; border: 2px solid #222; border-radius: 12px; padding: 4px; cursor: pointer;">
+                            <img src="${o.img || ''}" style="width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:8px;">
+                            <div style="font-size: 10px; font-weight:900; color:var(--text-custom); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:4px;">${o.title}</div>
+                            <div style="font-size: 11px; font-weight:900; color:var(--text-custom); opacity:0.95;">R$ ${o.price}</div>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        ` : ''}
+    </div>
+    
+    <div>
+        ${isMine ? `
+            <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px;">
+                <button class="btn-finish" style="padding: 15px; font-size: 15px;" onclick="editProduct('${p.id}')">EDITAR ANÚNCIO</button>
+                <button class="btn-del" style="padding: 15px; font-size: 15px;" onclick="deleteProd('${p.id}')">EXCLUIR ANÚNCIO</button>
+            </div>
+        ` : ''}
+
+        <div class="modal-led-container">
+            <div class="modal-led-marquee">
+                <div class="modal-led-content">
+                    <span>7D♣N$ ♣ ANUNCIADOS ♣ 7D♣N$ ♣ ANUNCIADOS ♣ 7D♣N$ ♣ ANUNCIADOS ♣</span>
+                </div>
+                <div class="modal-led-content">
+                    <span>7D♣N$ ♣ ANUNCIADOS ♣ 7D♣N$ ♣ ANUNCIADOS ♣ 7D♣N$ ♣ ANUNCIADOS ♣</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    `;
+    openModal('viewModal');
+}
+
+function mudarStatusAnúncio(id, novoStatus) {
+    db.ref('anuncios/' + id).update({ status: novoStatus }).then(() => {
+        showAlert("✅ Status atualizado!");
+        openDetails(id);
+    });
+}
+
+function copiarLinkAnuncio(id) {
+    const url = window.location.href.split('#')[0] + '#' + id;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(() => {
+            showAlert("📋 Link copiado com sucesso!");
+        }).catch(() => {
+            fallbackCopiarLink(url);
+        });
+    } else {
+        fallbackCopiarLink(url);
+    }
+}
+
+function fallbackCopiarLink(text) {
+    const textArea = document.createElement("textarea");
+    textArea.value = text;
+    textArea.style.position = "fixed";
+    document.body.appendChild(textArea);
+    textArea.focus();
+    textArea.select();
+    try {
+        const successful = document.execCommand('copy');
+        if (successful) {
+            showAlert("📋 Link copiado com sucesso!");
+        } else {
+            showAlert("⚠️ Erro ao copiar link.");
+        }
+    } catch (err) {
+        showAlert("⚠️ Erro ao copiar link.");
+    }
+    document.body.removeChild(textArea);
+}
+
+function editProduct(id, event) {
+    if (event) event.stopPropagation();
+    const p = products.find(x => x.id === id);
+    if(!p) return;
+    editingId = id;
+    selectedImg = p.img || "";
+    usuarioModificouCategoria = true;
+    condicaoSelecionada = p.condition || 'Novo';
+    setCondicao(condicaoSelecionada);
+
+    document.getElementById('tTitle').value = p.title;
+    document.getElementById('tPrice').value = p.price;
+    document.getElementById('tPhone').value = p.phone;
+    document.getElementById('tDesc').value = p.desc;
+    document.getElementById('tCat').value = p.cat;
+    
+    document.getElementById('previewMiniTitle').innerText = p.title;
+    document.getElementById('previewMiniPrice').innerText = "R$ " + p.price;
+
+    if(p.img) {
+        document.getElementById('imgPre').src = p.img;
+        document.getElementById('imgPre').style.display = 'block';
+        document.getElementById('upTxt').style.display = 'none';
+        document.getElementById('previewMiniImg').src = p.img;
+    } else {
+        document.getElementById('imgPre').style.display = 'none';
+        document.getElementById('upTxt').style.display = 'block';
+    }
+    closeModal('publishModal');
+    openModal('publishModal');
+    document.getElementById('modalTitle').innerText = "EDITAR ANÚNCIO";
+}
+
+function deleteProd(id, event) {
+    if (event) event.stopPropagation();
+    if(confirm("Deseja excluir este anúncio?")) {
+        db.ref('anuncios/' + id).remove().then(() => { closeModal('viewModal'); });
+    }
+}
+
+function showAlert(txt) {
+    const alert = document.getElementById('customAlert');
+    if(!alert) return;
+    alert.innerText = txt; alert.style.display = 'block';
+    setTimeout(() => { alert.style.display = 'none'; }, 2500);
+}
+</script>
+</body>
+</html>
